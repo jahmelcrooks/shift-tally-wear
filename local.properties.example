@@ -1,0 +1,5 @@
+# Copy this file to local.properties (Android Studio also adds sdk.dir here).
+# Values come from Google Cloud Console > APIs & Services > Credentials,
+# OAuth client of type "TVs and Limited Input devices". See README.md.
+GOOGLE_CLIENT_ID=1234567890-abcdefg.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxxx

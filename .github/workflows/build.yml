@@ -2,14 +2,18 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -19,7 +23,17 @@ jobs:
           echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" >> local.properties
       - name: Build debug APK
         run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk shift-tally-wear.apk
+      - uses: actions/upload-artifact@v5
         with:
           name: shift-tally-wear-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: shift-tally-wear.apk
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest shift-tally-wear.apk \
+            --title "Shift Tally (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Install on the watch with: adb install shift-tally-wear.apk"
